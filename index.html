@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>NOVA AI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1020;
+      color: #eef2ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1c2b52 0, #0b1020 55%);
+    }
+    .app {
+      width: min(760px, 100%);
+      min-height:  min(720px, calc(100vh - 48px));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #293653;
+      border-radius: 24px;
+      background: rgba(15, 23, 42, .94);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 22px 24px;
+      border-bottom: 1px solid #293653;
+    }
+    .logo {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      font-size: 23px;
+    }
+    h1 { margin: 0; font-size: 20px; letter-spacing: .08em; }
+    .status { margin: 4px 0 0; color: #a5b4cf; font-size: 12px; }
+    .status span { color: #34d399; }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+    }
+    .welcome {
+      margin: auto 0 8px;
+      text-align: center;
+    }
+    .welcome .spark { font-size: 36px; }
+    .welcome h2 { margin: 12px 0 8px; font-size: clamp(24px, 5vw, 32px); }
+    .welcome p { margin: 0; color: #a5b4cf; line-height: 1.6; }
+    #messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 390px;
+      overflow-y: auto;
+    }
+    .message {
+      max-width: 85%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .user {
+      align-self: flex-end;
+      background: #4338ca;
+      border-bottom-right-radius: 5px;
+    }
+    .assistant {
+      align-self: flex-start;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-bottom-left-radius: 5px;
+    }
+    form {
+      display: flex;
+      gap: 10px;
+      padding: 18px;
+      border-top: 1px solid #293653;
+      background: #111a2d;
+    }
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 14px 16px;
+      border: 1px solid #34435f;
+      border-radius: 14px;
+      outline: none;
+      background: #0b1222;
+      color: #eef2ff;
+      font: inherit;
+    }
+    input:focus { border-color: #818cf8; }
+    button {
+      padding: 0 20px;
+      border: 0;
+      border-radius: 14px;
+      background: #6366f1;
+      color: white;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover { background: #4f46e5; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+    footer { padding: 0 18px 16px; color: #8492ad; text-align: center; font-size: 11px; }
+    @media (max-width: 520px) {
+      body { padding: 0; }
+      .app { min-height: 100vh; border-radius: 0; }
+      main { padding: 18px; }
+      header { padding: 18px; }
+      form { padding: 14px; }
+      button { padding: 0 15px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="app" aria-label="NOVA AI chat demo">
+    <header>
+      <div class="logo" aria-hidden="true">✦</div>
+      <div>
+        <h1>NOVA AI</h1>
+        <p class="status"><span>●</span> Interface preview</p>
+      </div>
+    </header>
+
+    <main>
+      <div class="welcome" id="welcome">
+        <div class="spark" aria-hidden="true">✧</div>
+        <h2>Hello, I'm NOVA.</h2>
+        <p>Your personal AI assistant starts here.<br>Send a message to try this interface.</p>
+      </div>
+      <div id="messages" aria-live="polite" aria-label="Conversation"></div>
+    </main>
+
+    <form id="chat-form">
+      <input id="message-input" type="text" placeholder="Message NOVA..." autocomplete="off" aria-label="Your message" required>
+      <button type="submit">Send</button>
+    </form>
+    <footer>Early preview · AI responses are not connected yet</footer>
+  </section>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message-input");
+    const messages = document.getElementById("messages");
+    const welcome = document.getElementById("welcome");
+
+    function addMessage(text, role) {
+      const item = document.createElement("div");
+      item.className = "message " + role;
+      item.textContent = text;
+      messages.appendChild(item);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      welcome.hidden = true;
+      addMessage(text, "user");
+      addMessage(
+        "Thanks for trying NOVA! This is the first interface preview. A real AI model is not connected yet.",
+        "assistant"
+      );
+      input.value = "";
+      input.focus();
+    });
+  </script>
+</body>
+</html>
