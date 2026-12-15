@@ -1,33 +1,49 @@
 # NOVA AI 🤖
 
-**Your personal AI assistant.**
+A personal AI assistant web app powered by Google's Gemini API.
 
-NOVA AI is a personal AI assistant project designed to help users get answers, learn new things, and complete everyday tasks.
+## Features
 
-## ✨ Planned Features
+- Responsive dark-themed chat interface
+- Server-side Gemini integration
+- API key kept in a private environment variable
+- Basic request validation and friendly error messages
 
-- 💬 AI-powered conversations
-- 📚 Help with learning and study
-- 🌐 Answer questions and explain topics
-- 🧠 Helpful assistant tools
-- 📱 User-friendly experience
+## Requirements
 
-## 🚧 Project Status
+- Node.js 20 or newer
+- A Gemini API key configured by the project administrator
 
-NOVA AI is currently in the planning and development stage. Features and technologies may change as the project grows.
+## Run locally
 
-## 🛠️ Technology
+1. Install dependencies:
 
-The technology stack will be documented here as development progresses.
+   ```bash
+   npm install
+   ```
 
-## 🚀 Getting Started
+2. Copy `.env.example` to `.env` and add your private key:
 
-Setup instructions will be added when the first working version is available.
+   ```env
+   GEMINI_API_KEY=your_private_key
+   PORT=3000
+   ```
 
-## 🎯 Goal
+3. Start the app:
 
-Build a useful, beginner-friendly personal AI assistant.
+   ```bash
+   npm start
+   ```
 
-## 📄 License
+4. Open `http://localhost:3000`.
 
-A license will be added later.
+## Security
+
+- Never put an API key in `index.html` or any browser-side JavaScript.
+- Never commit the real `.env` file.
+- Configure secrets in the hosting provider's environment-variable settings.
+- Review provider usage limits and billing before enabling public access.
+
+## Project status
+
+The web interface and backend connection code are in place. A valid Gemini API key and server hosting are still required for live AI responses.
