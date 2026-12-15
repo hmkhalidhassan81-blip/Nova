@@ -156,7 +156,7 @@
       <input id="message-input" type="text" placeholder="Message NOVA..." autocomplete="off" aria-label="Your message" required>
       <button type="submit">Send</button>
     </form>
-    <footer>Early preview · AI responses are not connected yet</footer>
+    <footer id="app-status">NOVA AI · Connecting securely through its server</footer>
   </section>
 
   <script>
@@ -164,6 +164,7 @@
     const input = document.getElementById("message-input");
     const messages = document.getElementById("messages");
     const welcome = document.getElementById("welcome");
+    const sendButton = form.querySelector("button");
 
     function addMessage(text, role) {
       const item = document.createElement("div");
@@ -171,21 +172,40 @@
       item.textContent = text;
       messages.appendChild(item);
       messages.scrollTop = messages.scrollHeight;
+      return item;
     }
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const text = input.value.trim();
-      if (!text) return;
+      if (!text || sendButton.disabled) return;
 
       welcome.hidden = true;
       addMessage(text, "user");
-      addMessage(
-        "Thanks for trying NOVA! This is the first interface preview. A real AI model is not connected yet.",
-        "assistant"
-      );
       input.value = "";
-      input.focus();
+      input.disabled = true;
+      sendButton.disabled = true;
+      sendButton.textContent = "Thinking...";
+      const replyBubble = addMessage("NOVA is thinking...", "assistant");
+
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Something went wrong.");
+        replyBubble.textContent = data.reply;
+      } catch (error) {
+        replyBubble.textContent = error.message || "NOVA could not connect. Please try again.";
+      } finally {
+        input.disabled = false;
+        sendButton.disabled = false;
+        sendButton.textContent = "Send";
+        input.focus();
+        messages.scrollTop = messages.scrollHeight;
+      }
     });
   </script>
 </body>
